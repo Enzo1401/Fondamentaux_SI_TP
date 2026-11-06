@@ -1,9 +1,14 @@
+import os
+
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-# Version de l'application
+# Version fonctionnelle de l'application (à changer pour livrer une V2)
 VERSION = "1.0.0"
+
+# Commit court injecté par le pipeline au moment du build (voir Dockerfile)
+COMMIT = os.getenv("APP_VERSION", "dev")
 
 # Base de données fictive en mémoire
 VEHICULES = [
@@ -36,10 +41,10 @@ VEHICULES = [
 def health():
     return jsonify({"status": "healthy"}), 200
 
-# Route de version
+# Route de version : version fonctionnelle + commit déployé
 @app.route('/version', methods=['GET'])
 def version():
-    return jsonify({"version": VERSION}), 200
+    return jsonify({"version": VERSION, "commit": COMMIT}), 200
 
 # Obtenir la liste de tous les véhicules
 @app.route('/vehicules', methods=['GET'])
@@ -58,12 +63,12 @@ def get_vehicule_by_plaque(plaque):
 @app.route('/vehicules', methods=['POST'])
 def add_vehicule():
     data = request.get_json()
-    
+
     # Vérification basique des champs requis
     required_fields = ["plaque", "marque", "modele", "proprietaire", "numero_de_serie"]
     if not data or not all(field in data for field in required_fields):
         return jsonify({"error": "Données incomplètes"}), 400
-    
+
     # Vérification de la présence des sous-champs propriétaire
     prop = data.get("proprietaire", {})
     if not all(field in prop for field in ["nom", "prenom", "adresse"]):
@@ -73,5 +78,8 @@ def add_vehicule():
     return jsonify({"message": "Véhicule ajouté avec succès", "vehicule": data}), 201
 
 if __name__ == '__main__':
-    # Écoute sur 0.0.0.0 pour une compatibilité Docker/conteneur
-    app.run(host='0.0.0.0', port=8000, debug=True)
+    # Écoute sur 0.0.0.0 pour une compatibilité Docker/conteneur.
+    # Mode debug désactivé par défaut : le débogueur Werkzeug permet
+    # d'exécuter du code à distance s'il est exposé.
+    debug = os.getenv("FLASK_DEBUG", "0") == "1"
+    app.run(host='0.0.0.0', port=8000, debug=debug)
