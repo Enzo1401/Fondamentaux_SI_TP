@@ -1,0 +1,21 @@
+name: Test cible preprod
+on: workflow_dispatch
+
+jobs:
+  test-ssh:
+    runs-on: [self-hosted, preprod]
+    steps:
+      - name: PrÃ©parer SSH
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_tp
+          echo "${{ secrets.VM_KNOWN_HOSTS }}" > ~/.ssh/known_hosts_tp
+          chmod 600 ~/.ssh/deploy_tp ~/.ssh/known_hosts_tp
+
+      - name: Tester la cible
+        run: |
+          ssh -i ~/.ssh/deploy_tp \
+              -o UserKnownHostsFile=~/.ssh/known_hosts_tp \
+              -o StrictHostKeyChecking=yes \
+              ${{ secrets.VM_USER }}@${{ secrets.VM_HOST }} \
+              "hostname && whoami && docker info --format '{{.ServerVersion}}'"
