@@ -5,7 +5,7 @@ from flask import Flask, jsonify, request
 app = Flask(__name__)
 
 # Version fonctionnelle de l'application (à changer pour livrer une V2)
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 
 # Commit court injecté par le pipeline au moment du build (voir Dockerfile)
 COMMIT = os.getenv("APP_VERSION", "dev")
