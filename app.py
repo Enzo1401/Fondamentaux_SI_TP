@@ -34,7 +34,7 @@ VEHICULES = [
 # Route de contrôle de santé (requise pour la CI/CD)
 @app.route('/health', methods=['GET'])
 def health():
-    return jsonify({"status": "error"}), 500  # Volontairement cassé
+    return jsonify({"status": "healthy"}), 200
 
 # Route de version
 @app.route('/version', methods=['GET'])
