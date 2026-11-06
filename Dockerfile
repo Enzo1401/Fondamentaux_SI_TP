@@ -11,6 +11,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copie du code source
 COPY . .
 
+# Version de l'application (commit court), injectée par le pipeline
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
 # Exposition du port interne de l'API
 EXPOSE 8000
 
